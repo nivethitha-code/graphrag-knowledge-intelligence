@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Secrets - never commit real keys (all app data lives in the PostgreSQL Docker volume `graphrag-pgdata`)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Node / Next.js
+frontend/node_modules/
+frontend/.next/
+frontend/next-env.d.ts
+.vercel/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+
+# Generated
+graphify-out/

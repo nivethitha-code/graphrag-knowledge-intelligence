@@ -1,0 +1,27 @@
+[project]
+name = "graphrag-backend"
+version = "0.1.0"
+description = "GraphRAG Knowledge Intelligence System - FastAPI backend"
+requires-python = ">=3.13"
+dependencies = [
+    "anthropic>=2.8.0",
+    "fastapi>=0.163.1",
+    "fastembed>=0.9.1",
+    "networkx>=3.7",
+    "openai>=3.51.0",
+    "pgvector>=0.5.1",
+    "psycopg-pool>=3.3.3",
+    "psycopg[binary]>=3.3.9",
+    "pydantic-settings>=2.16.3",
+    "pypdf>=7.1.0",
+    "python-dotenv>=1.2.4",
+    "python-multipart>=0.0.33",
+    "tenacity>=9.2.1",
+    "uvicorn[standard]>=0.54.0",
+]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.28.1",
+    "pytest>=9.2.0",
+]

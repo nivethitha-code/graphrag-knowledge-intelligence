@@ -1,0 +1,66 @@
+name: graphrag   # the stack's name in `docker compose ls` / Docker Desktop
+
+# Run the whole app:   docker compose up --build -d
+# Then open:           http://localhost:3000   (API docs: http://localhost:8000/docs)
+# Stop it:             docker compose down          (your data is kept)
+# Wipe all data:       docker compose down -v       (deletes the database volume!)
+#
+# Database (connect with DBeaver while the stack is up):
+#   host localhost   port 5434   database graphrag   user graphrag   password graphrag
+# (Port 5434 because 5432/5433 are already used by other Postgres containers on this machine.)
+# Your LLM settings come from backend/.env.
+
+services:
+  db:
+    image: pgvector/pgvector:0.8.1-pg17
+    container_name: graphrag-db
+    environment:
+      POSTGRES_DB: graphrag
+      POSTGRES_USER: graphrag
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-graphrag}
+    ports:
+      - "${DB_PORT:-5434}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # ":z" lets the container read this folder on SELinux systems (Fedora)
+      - ./db/init:/docker-entrypoint-initdb.d:ro,z
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U graphrag -d graphrag"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ./backend
+    image: graphrag-backend
+    container_name: graphrag-backend
+    env_file: ./backend/.env
+    environment:
+      # inside Docker the backend reaches the database by its service name, on the internal port
+      DATABASE_URL: postgresql://graphrag:${POSTGRES_PASSWORD:-graphrag}@db:5432/graphrag
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:8000
+    image: graphrag-frontend
+    container_name: graphrag-frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+    name: graphrag-pgdata   # fixed name, so the data doesn't depend on the folder/project name
